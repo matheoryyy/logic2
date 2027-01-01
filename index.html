@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>MATHEORY 邏輯小偵探</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#cdeaff; --bg2:#e6f7ee; --bg3:#fff6d9;
+    --grid:rgba(31,138,224,.13);
+    --card:#ffffff; --card2:#f2f9ff;
+    --ink:#17324f; --muted:#44627f; --line:#c9e4f4;
+    --blue:#1f8ae0; --sky:#59b7f2; --yellow:#ffc93c;
+    --coral:#ff7a59; --pink:#ff6b9d; --orange:#ff8a2a; --purple:#8b5cf6;
+    --green:#1fae6b; --green-bg:#dcf7e8; --red:#e94f4f; --red-bg:#ffe3e3;
+    --clue-a:#fff3cf; --clue-b:#e0f1ff; --clue-c:#ffe7f1; --clue-d:#e2f8ea;
+    --mode-a:#fff6da; --mode-b:#ffeef5;
+    --opt:#ffffff; --opt-line:#c9e4f4;
+    --shadow:0 12px 28px rgba(23,50,79,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#0c2242; --bg2:#123332; --bg3:#2b2a4a;
+      --grid:rgba(255,255,255,.07);
+      --card:#1a3049; --card2:#213c59;
+      --ink:#f2f8ff; --muted:#b4cde4; --line:#33526f;
+      --clue-a:#3d3410; --clue-b:#173a5c; --clue-c:#472236; --clue-d:#123c2a;
+      --mode-a:#3d3410; --mode-b:#472236;
+      --opt:#213c59; --opt-line:#3a5c7d;
+      --green-bg:#123c2a; --red-bg:#4a2226;
+      --shadow:0 12px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      linear-gradient(var(--grid) 1.5px, transparent 1.5px) 0 0/100% 34px,
+      linear-gradient(90deg, var(--grid) 1.5px, transparent 1.5px) 0 0/34px 100%,
+      linear-gradient(180deg, var(--bg1), var(--bg2) 52%, var(--bg3));
+    background-attachment:fixed;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 44px;position:relative}
+  .hidden{display:none !important}
+
+  /* top bar: straight, no tilt */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .theme{
+    display:inline-flex;align-items:center;
+    background:linear-gradient(92deg,var(--purple),var(--blue));color:#fff;
+    font-weight:900;letter-spacing:.02em;font-size:15.5px;
+    padding:10px 16px;border-radius:999px;border:3px solid #fff;
+    box-shadow:0 6px 0 rgba(23,50,79,.22),0 12px 20px rgba(124,92,214,.35);
+  }
+  .theme .en{font-family:"Baloo 2","Noto Sans TC",sans-serif;letter-spacing:.06em;margin-right:6px}
+  .sound-btn{
+    border:3px solid #fff;background:var(--yellow);color:#17324f;
+    width:50px;height:50px;border-radius:50%;font-size:22px;line-height:1;
+    display:grid;place-items:center;flex:none;
+    box-shadow:0 5px 0 rgba(217,146,10,.65),0 10px 18px rgba(230,160,20,.35);
+    transition:transform .12s;
+  }
+  .sound-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(217,146,10,.65)}
+
+  /* hero / 引題: keep playful tilt + colours */
+  .hero{text-align:center;padding:22px 4px 8px;position:relative}
+  .hero .badge{
+    width:136px;height:136px;margin:6px auto 14px;position:relative;z-index:0;
+    display:grid;place-items:center;font-size:74px;
+    background:radial-gradient(circle at 32% 28%,#fffbe8,#ffe08a 68%,#ffc93c);
+    border:6px solid #fff;border-radius:50%;
+    box-shadow:0 16px 32px rgba(230,160,20,.42),inset 0 -10px 0 rgba(230,160,20,.28);
+    animation:wiggle 3.4s ease-in-out infinite;
+  }
+  .hero .badge::before{
+    content:"";position:absolute;inset:-17px;border-radius:50%;z-index:-1;
+    background:conic-gradient(#ff6b9d,#ff8a2a,#ffc93c,#3ecf8e,#59b7f2,#8b5cf6,#ff6b9d);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));
+            mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));
+    animation:spinring 22s linear infinite;
+  }
+  .hero .badge::after{
+    content:"🔍";position:absolute;right:-20px;bottom:-8px;font-size:50px;
+    filter:drop-shadow(0 5px 7px rgba(23,50,79,.35));
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  @keyframes wiggle{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-4px)}}
+  @keyframes spinring{to{transform:rotate(360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-9px) rotate(5deg)}}
+  @keyframes straightbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .kicker{
+    display:table;margin:8px auto 10px;font-size:14px;font-weight:900;letter-spacing:.03em;
+    color:var(--ink);background:var(--card);border:3px dashed var(--pink);
+    padding:6px 18px;border-radius:999px;transform:rotate(-.6deg);
+    box-shadow:0 5px 14px rgba(255,107,157,.25);
+  }
+  h1{margin:6px 0 8px;font-size:clamp(40px,10vw,60px);font-weight:900;letter-spacing:.03em;line-height:1.18}
+  h1 span{display:inline-block;text-shadow:2.5px 2.5px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 6px 0 rgba(23,50,79,.14)}
+  h1 .c1{color:var(--blue);transform:rotate(-3deg)}
+  h1 .c2{color:var(--pink);transform:rotate(2.5deg) translateY(2px)}
+  h1 .c3{color:var(--orange);transform:rotate(-2deg)}
+  h1 .c4{color:var(--green);transform:rotate(3deg) translateY(2px)}
+  h1 .c5{color:var(--purple);transform:rotate(-2.5deg)}
+  .subtitle{margin:0 auto;max-width:540px;color:var(--muted);font-size:17.5px;font-weight:800;line-height:1.65}
+  .steps{display:flex;gap:10px;justify-content:center;align-items:stretch;margin:20px auto 6px;max-width:580px}
+  .step{
+    flex:1;border:3.5px solid;border-radius:22px;
+    padding:12px 6px 10px;font-weight:900;font-size:16px;line-height:1.45;
+    box-shadow:0 6px 0 rgba(23,50,79,.14);
+  }
+  .step:nth-of-type(1){background:var(--clue-c);border-color:var(--pink);transform:rotate(-2deg)}
+  .step:nth-of-type(3){background:var(--clue-a);border-color:var(--yellow);transform:rotate(1.4deg)}
+  .step:nth-of-type(5){background:var(--clue-d);border-color:#3ecf8e;transform:rotate(-1.6deg)}
+  .step .ic{display:block;font-size:32px;margin-bottom:3px}
+  .step-arrow{align-self:center;color:var(--pink);font-weight:900;font-size:22px}
+
+  /* below the hero: everything straight */
+  .section-title{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:20px;font-weight:900;margin:26px 2px 12px;
+    background:var(--card);border:3px solid var(--line);border-radius:999px;
+    padding:7px 18px;box-shadow:0 5px 0 rgba(23,50,79,.12);
+  }
+  .level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .level-btn{
+    --accent:var(--green);--accent-bg:var(--clue-d);
+    text-align:center;border:4px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:26px;padding:16px 12px 14px;
+    box-shadow:0 7px 0 rgba(23,50,79,.13),0 14px 24px rgba(23,50,79,.1);
+    transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;position:relative;
+  }
+  .level-btn[data-level="2"]{--accent:var(--blue);--accent-bg:var(--clue-b)}
+  .level-btn[data-level="3"]{--accent:var(--orange);--accent-bg:var(--clue-a)}
+  .level-btn:hover{transform:translateY(-3px)}
+  .level-btn.selected{
+    border-color:var(--accent);background:var(--accent-bg);transform:translateY(-4px);
+    box-shadow:0 10px 0 rgba(23,50,79,.15),0 18px 30px rgba(23,50,79,.18);
+  }
+  .level-btn.selected::after{
+    content:"✓";position:absolute;top:-14px;right:-9px;width:34px;height:34px;
+    background:var(--accent);color:#fff;border:3.5px solid #fff;border-radius:50%;
+    display:grid;place-items:center;font-weight:900;font-size:18px;
+    animation:checkpop .4s cubic-bezier(.2,1.8,.4,1);
+  }
+  @keyframes checkpop{from{transform:scale(0)}to{transform:scale(1)}}
+  .lv-icon{
+    width:62px;height:62px;margin:0 auto 8px;display:grid;place-items:center;font-size:34px;
+    background:var(--card);border:3.5px dashed var(--accent);border-radius:50%;
+  }
+  .level-btn.selected .lv-icon{animation:straightbob 1.6s ease-in-out infinite}
+  .level-btn .lv{font-family:"Baloo 2",sans-serif;font-size:13.5px;font-weight:800;letter-spacing:.16em;color:var(--accent);display:block}
+  .level-btn .lv-name{font-size:21px;font-weight:900;margin:2px 0 5px;display:block}
+  .level-btn .lv-desc{font-size:14.5px;font-weight:700;color:var(--muted);line-height:1.55;min-height:45px;display:block}
+  .level-btn .dots{margin-top:7px;font-size:18px;letter-spacing:3px;line-height:1.2;display:block}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mode-btn{
+    border:4px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:26px;padding:16px 12px 14px;text-align:center;
+    box-shadow:0 7px 0 rgba(23,50,79,.13),0 14px 24px rgba(23,50,79,.1);
+    transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;
+  }
+  .mode-btn[data-mode="timed"]{background:var(--mode-a)}
+  .mode-btn[data-mode="casual"]{background:var(--mode-b)}
+  .mode-btn:hover{transform:translateY(-3px)}
+  .mode-btn.selected{
+    border-color:var(--coral);transform:translateY(-4px);
+    box-shadow:0 10px 0 rgba(23,50,79,.15),0 18px 30px rgba(255,122,89,.35);
+  }
+  .mode-btn.selected::after{
+    content:"✓";position:absolute;top:-14px;right:-9px;width:34px;height:34px;
+    background:var(--coral);color:#fff;border:3.5px solid #fff;border-radius:50%;
+    display:grid;place-items:center;font-weight:900;font-size:18px;
+    animation:checkpop .4s cubic-bezier(.2,1.8,.4,1);
+  }
+  .mode-btn .ic{font-size:42px;display:block;animation:straightbob 2.8s ease-in-out infinite}
+  .mode-btn .m-name{font-size:20.5px;font-weight:900;margin:5px 0 4px;display:block}
+  .mode-btn .m-desc{font-size:14.5px;font-weight:700;color:var(--muted);line-height:1.55;display:block}
+  .start-btn{
+    display:block;width:100%;margin-top:26px;border:4px solid #fff;border-radius:999px;
+    background:linear-gradient(180deg,#ffb03a,#ff7a2a);color:#fff;
+    font-size:26px;font-weight:900;letter-spacing:.07em;padding:18px 20px;
+    text-shadow:0 2px 0 rgba(160,70,0,.45);
+    box-shadow:0 9px 0 #d96a12,0 20px 34px rgba(255,138,42,.45);
+    transition:transform .1s,box-shadow .1s;
+    animation:startpulse 1.8s ease-in-out infinite;
+  }
+  @keyframes startpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.09) saturate(1.1)}}
+  .start-btn:active{transform:translateY(6px);box-shadow:0 3px 0 #d96a12,0 10px 20px rgba(255,138,42,.4);animation:none}
+
+  /* game */
+  .hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 12px}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--card);border:3px solid var(--line);border-radius:999px;
+    padding:7px 14px;font-weight:900;font-size:16px;min-height:44px;
+    box-shadow:0 4px 0 rgba(23,50,79,.12);
+  }
+  #hud-level{background:var(--clue-b);border-color:var(--sky)}
+  .pill.combo{background:var(--clue-c);border-color:var(--pink)}
+  .pill.timer{background:var(--clue-a);border-color:var(--yellow);margin-left:auto}
+  .pill.timer.urgent{background:var(--red);color:#fff;border-color:var(--red);animation:pulse .5s ease-in-out infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+  .progress-track{height:22px;background:var(--card);border:3px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:14px}
+  .progress-fill{
+    height:100%;width:0%;border-radius:999px;transition:width .35s ease;
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 10px,transparent 10px 20px),
+      linear-gradient(90deg,#3ecf8e,var(--blue));
+  }
+  .progress-fill.time{
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 10px,transparent 10px 20px),
+      linear-gradient(90deg,#ffb03a,var(--coral));
+    transition:width .12s linear;
+  }
+  .q-card{
+    background:var(--card);border:4px solid var(--line);border-radius:32px;
+    box-shadow:var(--shadow);padding:24px 18px 20px;position:relative;overflow:hidden;
+  }
+  .q-card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:13px;
+    background:repeating-linear-gradient(90deg,var(--pink) 0 30px,var(--yellow) 30px 60px,var(--sky) 60px 90px,#3ecf8e 90px 120px,var(--purple) 120px 150px);
+  }
+  .q-meta{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:var(--blue);font-size:15px;margin:6px 0 10px}
+  .q-scene{
+    width:68px;height:68px;margin:0 auto 12px;display:grid;place-items:center;font-size:38px;
+    background:var(--clue-a);border:3.5px dashed var(--orange);border-radius:22px;line-height:1;
+  }
+  .q-intro{
+    background:var(--clue-b);border:3px dashed var(--sky);border-radius:18px;
+    padding:11px 15px;font-size:17.5px;font-weight:800;line-height:1.6;margin:0 0 12px;
+  }
+  .clues{display:grid;gap:10px;margin-bottom:6px}
+  .clue{
+    display:flex;gap:12px;align-items:center;
+    border:3px solid var(--line);border-radius:20px;
+    padding:13px 15px;font-size:20.5px;font-weight:900;line-height:1.55;
+  }
+  .clue:nth-child(4n+1){background:var(--clue-a)}
+  .clue:nth-child(4n+2){background:var(--clue-b)}
+  .clue:nth-child(4n+3){background:var(--clue-c)}
+  .clue:nth-child(4n+4){background:var(--clue-d)}
+  .clue .clue-no{
+    flex:none;width:36px;height:36px;border-radius:50%;
+    border:3px solid #fff;color:#fff;display:grid;place-items:center;
+    font-family:"Baloo 2",sans-serif;font-size:18px;font-weight:800;
+    box-shadow:0 4px 0 rgba(23,50,79,.18);
+  }
+  .clue:nth-child(4n+1) .clue-no{background:var(--orange)}
+  .clue:nth-child(4n+2) .clue-no{background:var(--blue)}
+  .clue:nth-child(4n+3) .clue-no{background:var(--pink)}
+  .clue:nth-child(4n+4) .clue-no{background:var(--green)}
+  .clue b.not{color:var(--red);background:var(--red-bg);border-radius:8px;padding:0 5px}
+  .q-text{font-size:clamp(24px,6vw,30px);font-weight:900;margin:18px 2px 6px;line-height:1.45}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .opt-btn{
+    display:flex;align-items:center;gap:13px;text-align:left;
+    background:var(--opt);border:4px solid var(--opt-line);color:var(--ink);
+    border-radius:23px;padding:15px 16px;font-size:21px;font-weight:900;line-height:1.35;
+    min-height:74px;box-shadow:0 6px 0 var(--opt-line);
+    transition:transform .12s,border-color .12s,background .12s,box-shadow .12s;
+  }
+  .opt-btn:hover:not(:disabled){border-color:var(--sky);transform:translateY(-3px)}
+  .opt-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--opt-line)}
+  .opt-btn .letter{
+    flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+    border:3px solid #fff;color:#fff;
+    font-family:"Baloo 2",sans-serif;font-size:20px;font-weight:800;
+    text-transform:uppercase;box-shadow:0 4px 0 rgba(23,50,79,.18);
+  }
+  .opt-btn:nth-child(1) .letter{background:var(--pink)}
+  .opt-btn:nth-child(2) .letter{background:var(--blue)}
+  .opt-btn:nth-child(3) .letter{background:var(--green)}
+  .opt-btn:nth-child(4) .letter{background:var(--orange)}
+  .opt-btn.correct{background:var(--green-bg);border-color:var(--green);box-shadow:0 6px 0 var(--green);animation:correctpop .45s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes correctpop{40%{transform:scale(1.05)}}
+  .opt-btn.correct .letter{background:var(--green)}
+  .opt-btn.wrong{background:var(--red-bg);border-color:var(--red);box-shadow:none;opacity:.7;animation:shake .45s ease}
+  .opt-btn.wrong .letter{background:var(--red)}
+  .opt-btn:disabled{cursor:default}
+  @keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}90%{transform:translateX(4px)}}
+  .tool-row{display:flex;gap:11px;margin-top:16px}
+  .tool-btn{
+    flex:1;border:3.5px solid var(--yellow);background:var(--clue-a);color:var(--ink);
+    border-radius:999px;font-size:18.5px;font-weight:900;padding:12px 10px;min-height:56px;
+    box-shadow:0 5px 0 rgba(230,160,20,.55);
+  }
+  .tool-btn:active{transform:translateY(3px);box-shadow:none}
+  #read-btn{border-color:var(--sky);background:var(--clue-b);box-shadow:0 5px 0 rgba(31,138,224,.45)}
+  .hint-box{display:none;margin-top:13px;background:var(--clue-a);border:3px dashed var(--orange);border-radius:20px;
+    padding:13px 16px;font-size:17.5px;font-weight:800;line-height:1.65;animation:checkpop .35s cubic-bezier(.2,1.6,.4,1)}
+  .hint-box.show{display:block}
+  .feedback{display:none;margin-top:18px;border-radius:22px;padding:14px 16px;text-align:center;
+    animation:checkpop .4s cubic-bezier(.2,1.6,.4,1)}
+  .feedback.show{display:block}
+  .feedback.good{background:var(--green-bg);border:3.5px solid var(--green)}
+  .feedback.bad{background:var(--red-bg);border:3.5px solid var(--red)}
+  .feedback .fb-main{font-size:clamp(22px,6vw,27px);font-weight:900}
+  .feedback.good .fb-main{color:var(--green)}
+  .feedback.bad .fb-main{color:var(--red)}
+  .feedback .fb-sub{font-size:16.5px;font-weight:700;margin-top:5px;line-height:1.65;color:var(--ink)}
+  .next-btn{
+    display:none;width:100%;margin-top:18px;border:4px solid #fff;border-radius:999px;
+    background:linear-gradient(180deg,#3ecf8e,#1fae6b);color:#fff;
+    font-size:23px;font-weight:900;letter-spacing:.05em;padding:16px 20px;
+    text-shadow:0 2px 0 rgba(10,90,50,.45);
+    box-shadow:0 8px 0 #14804d,0 18px 28px rgba(31,174,107,.4);
+  }
+  .next-btn.show{display:block}
+  .next-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #14804d}
+  .quit-btn{
+    display:block;margin:18px auto 0;border:3.5px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;font-size:17px;font-weight:900;padding:12px 26px;min-height:52px;
+    box-shadow:0 5px 0 rgba(23,50,79,.12);
+  }
+  .quit-btn:active{transform:translateY(3px);box-shadow:none}
+
+  /* result */
+  .card{
+    background:var(--card);border:4px solid var(--line);border-radius:34px;
+    box-shadow:var(--shadow);padding:30px 20px 24px;position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:13px;
+    background:repeating-linear-gradient(90deg,var(--pink) 0 30px,var(--yellow) 30px 60px,var(--sky) 60px 90px,#3ecf8e 90px 120px,var(--purple) 120px 150px);
+  }
+  .result-card{text-align:center}
+  .stars{font-size:58px;letter-spacing:10px;line-height:1.2;margin:14px 0 2px}
+  .stars .star{display:inline-block;color:#dbe4f5}
+  .stars .star.lit{color:var(--yellow);animation:starpop .55s cubic-bezier(.2,1.6,.4,1) both}
+  .stars .star.lit:nth-child(2){animation-delay:.22s}.stars .star.lit:nth-child(3){animation-delay:.44s}
+  @keyframes starpop{from{transform:scale(0)}to{transform:scale(1)}}
+  .result-title{font-size:clamp(30px,7.5vw,40px);font-weight:900;margin:4px 0 2px}
+  .result-praise{font-size:18px;font-weight:900;color:var(--pink);margin:0 0 16px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0 4px}
+  .stat{border:3px solid var(--line);border-radius:20px;padding:12px 4px}
+  .stat:nth-child(1){background:var(--clue-a)}
+  .stat:nth-child(2){background:var(--clue-b)}
+  .stat:nth-child(3){background:var(--clue-c)}
+  .stat:nth-child(4){background:var(--clue-d)}
+  .stat .s-num{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:28px;font-weight:800;line-height:1.2}
+  .stat .s-label{font-size:13.5px;font-weight:900;color:var(--muted)}
+  .review-title{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:21px;font-weight:900;margin:28px 2px 12px;
+    background:var(--card);border:3px solid var(--line);border-radius:999px;
+    padding:7px 18px;box-shadow:0 5px 0 rgba(23,50,79,.12);
+  }
+  .review-item{
+    text-align:left;background:var(--card);border:3.5px solid var(--line);border-radius:24px;
+    padding:16px 17px;margin-bottom:12px;box-shadow:0 6px 0 rgba(23,50,79,.1);
+  }
+  .review-item .r-clues{font-size:16px;font-weight:700;line-height:1.75;color:var(--muted)}
+  .review-item .r-q{font-size:18px;font-weight:900;margin:6px 0 4px}
+  .review-item .r-ans{font-size:16.5px;font-weight:700;line-height:1.7}
+  .review-item .r-ans .mine{color:var(--red)}
+  .review-item .r-ans .right{color:var(--green)}
+  .review-item .r-exp{font-size:16px;font-weight:700;line-height:1.75;margin-top:5px}
+  .all-right{
+    background:var(--green-bg);border:3.5px dashed var(--green);color:var(--green);
+    border-radius:24px;padding:19px;text-align:center;font-size:20px;font-weight:900;line-height:1.6;margin:20px 0 4px;
+  }
+  .result-btns{display:grid;gap:12px;margin-top:24px}
+  .again-btn{
+    border:4px solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffb03a,#ff7a2a);color:#fff;
+    font-size:22px;font-weight:900;padding:16px 20px;letter-spacing:.04em;
+    text-shadow:0 2px 0 rgba(160,70,0,.45);
+    box-shadow:0 8px 0 #d96a12,0 18px 28px rgba(255,138,42,.4);
+  }
+  .again-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #d96a12}
+  .review-btn,.home-btn{
+    border:3.5px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;font-size:19px;font-weight:900;padding:14px 20px;
+    box-shadow:0 5px 0 rgba(23,50,79,.12);
+  }
+  .review-btn:active,.home-btn:active{transform:translateY(3px);box-shadow:none}
+  .confetti{position:fixed;top:-16px;width:11px;height:16px;border-radius:3px;pointer-events:none;z-index:50;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108dvh) rotate(680deg)}}
+  @media (max-width:560px){
+    .wrap{padding:20px 13px 40px}
+    .level-grid{grid-template-columns:1fr}
+    .level-btn{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px}
+    .lv-icon{margin:0;flex:none;width:58px;height:58px;font-size:31px}
+    .level-btn .lv-desc{min-height:0}
+    .level-btn .dots{margin-top:4px}
+    .clue{font-size:19px}
+    .step{font-size:14.5px}
+    .step .ic{font-size:27px}
+    .opt-btn{font-size:19px;padding:13px 12px;gap:10px}
+    .opt-btn .letter{width:38px;height:38px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HOME -->
+  <section id="screen-home">
+    <div class="topbar">
+      <span class="theme"><span class="en">MATHEORY</span>邏輯小偵探🔍</span>
+      <button type="button" class="sound-btn" id="sound-btn" aria-label="開關音效">🔔</button>
+    </div>
+
+    <div class="hero">
+      <div class="badge" aria-hidden="true">🕵️</div>
+      <div class="kicker">MATHEORY 小一面試數理邏輯特訓 · 邏輯推理</div>
+      <h1 aria-label="邏輯小偵探"><span class="c1">邏</span><span class="c2">輯</span><span class="c3">小</span><span class="c4">偵</span><span class="c5">探</span></h1>
+      <p class="subtitle">看線索、用排除法，找出答案。</p>
+      <div class="steps">
+        <div class="step"><span class="ic">📖</span>看線索</div>
+        <div class="step-arrow">➜</div>
+        <div class="step"><span class="ic">🤔</span>想一想</div>
+        <div class="step-arrow">➜</div>
+        <div class="step"><span class="ic">🎯</span>選擇答案</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">🗂️ 選擇關卡</h2>
+    <div class="level-grid" id="level-grid">
+      <button type="button" class="level-btn selected" data-level="1">
+        <span class="lv-icon" aria-hidden="true">🐣</span>
+        <span class="lv-main"><span class="lv">LEVEL 1</span>
+        <span class="lv-name">第一關・直接比較</span>
+        <span class="lv-desc">兩條線索，直接比較。</span>
+        <span class="dots" aria-hidden="true">⭐☆☆</span></span>
+      </button>
+      <button type="button" class="level-btn" data-level="2">
+        <span class="lv-icon" aria-hidden="true">🔎</span>
+        <span class="lv-main"><span class="lv">LEVEL 2</span>
+        <span class="lv-name">第二關・否定推理</span>
+        <span class="lv-desc">三條線索，加入「不是」推理。</span>
+        <span class="dots" aria-hidden="true">⭐⭐☆</span></span>
+      </button>
+      <button type="button" class="level-btn" data-level="3">
+        <span class="lv-icon" aria-hidden="true">🏆</span>
+        <span class="lv-main"><span class="lv">LEVEL 3</span>
+        <span class="lv-name">第三關・綜合挑戰</span>
+        <span class="lv-desc">綜合大挑戰，排除法高手。</span>
+        <span class="dots" aria-hidden="true">⭐⭐⭐</span></span>
+      </button>
+    </div>
+
+    <h2 class="section-title">🎮 選擇模式</h2>
+    <div class="mode-grid" id="mode-grid">
+      <button type="button" class="mode-btn" data-mode="timed">
+        <span class="ic" aria-hidden="true">⏱️</span>
+        <span class="m-name">60秒限時挑戰</span>
+        <span class="m-desc">盡快答對最多題目。</span>
+      </button>
+      <button type="button" class="mode-btn selected" data-mode="casual">
+        <span class="ic" aria-hidden="true">🔍</span>
+        <span class="m-name">🌈無限時模式</span>
+        <span class="m-desc">沒有限時，慢慢想，做十題。</span>
+      </button>
+    </div>
+
+    <button type="button" class="start-btn" id="start-btn">開始挑戰 ▶</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="hidden">
+    <div class="hud">
+      <span class="pill" id="hud-level">🐣 第一關</span>
+      <span class="pill" id="hud-progress">第 1 / 10 題</span>
+      <span class="pill">⭐ <span id="hud-score">0</span></span>
+      <span class="pill combo">🔥 連擊 <span id="hud-combo">0</span></span>
+      <span class="pill timer hidden" id="hud-timer">⏱️ 60</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="q-card">
+      <div class="q-meta"><span id="q-level-label">第一關</span><span id="q-count-label"></span></div>
+      <div class="q-scene" id="q-scene">🔍</div>
+      <p class="q-intro" id="q-intro"></p>
+      <div class="clues" id="q-clues"></div>
+      <p class="q-text" id="q-text"></p>
+      <div class="options" id="q-options"></div>
+      <div class="tool-row">
+        <button type="button" class="tool-btn" id="hint-btn">💡 提示</button>
+        <button type="button" class="tool-btn" id="read-btn">🔊 讀題</button>
+      </div>
+      <div class="hint-box" id="hint-box" aria-live="polite"></div>
+      <div class="feedback" id="feedback" aria-live="polite">
+        <div class="fb-main" id="fb-main"></div>
+        <div class="fb-sub" id="fb-sub"></div>
+      </div>
+      <button type="button" class="next-btn" id="next-btn">下一題 ▶</button>
+    </div>
+    <button type="button" class="quit-btn" id="quit-btn">🏠 返回主頁</button>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="hidden">
+    <div class="topbar" style="margin-bottom:14px">
+      <span class="theme"><span class="en">MATHEORY</span>邏輯小偵探🔍</span>
+    </div>
+    <div class="card result-card">
+      <div class="stars" id="result-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="result-title" id="result-title">完成了！</div>
+      <p class="result-praise" id="result-praise">叻叻👍🏻</p>
+      <div class="stats">
+        <div class="stat"><div class="s-num" id="stat-score">0</div><div class="s-label">總分</div></div>
+        <div class="stat"><div class="s-num" id="stat-correct">0</div><div class="s-label">答對題數</div></div>
+        <div class="stat"><div class="s-num" id="stat-first">0</div><div class="s-label">第一次就答對</div></div>
+        <div class="stat"><div class="s-num" id="stat-combo">0</div><div class="s-label">最高連擊 🔥</div></div>
+      </div>
+      <div id="review-area"></div>
+      <div class="result-btns">
+        <button type="button" class="again-btn" id="again-btn">再玩一次 ▶</button>
+        <button type="button" class="review-btn hidden" id="review-btn">📝 溫習錯題</button>
+        <button type="button" class="home-btn" id="home-btn">🏠 返回主頁</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ============ helpers ============ */
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function permutations(arr){
+  if(arr.length<=1)return [arr.slice()];
+  var out=[];
+  for(var i=0;i<arr.length;i++){
+    var rest=arr.slice(0,i).concat(arr.slice(i+1));
+    var sub=permutations(rest);
+    for(var k=0;k<sub.length;k++)out.push([arr[i]].concat(sub[k]));
+  }
+  return out;
+}
+
+/* ============ question data ============ */
+var NAMES=["小明","小華","小玲","小強","小美","小傑","小欣","小宇"];
+var COLORS=["紅色","藍色","黃色","綠色","紫色","橙色"];
+
+/* comparison scenarios: subj = phrase after subject, prefix before object,
+   cmpMax/cmpMin = comparative words, super/second/third for questions */
+var SCENARIOS=[
+ {emoji:"📏",type:"names",intro:"{N}位小朋友站在一起比較身高。",subj:"",prefix:"比",cmpMax:"高",cmpMin:"矮",
+  superMax:"最高",superMin:"最矮",second:"第二高",third:"第三高",same:"一樣高"},
+ {emoji:"🏃",type:"names",intro:"{N}位小朋友一起賽跑。",subj:"",prefix:"跑得比",cmpMax:"快",cmpMin:"慢",
+  superMax:"跑得最快",superMin:"跑得最慢",second:"跑得第二快",third:"跑得第三快",same:"一樣快"},
+ {emoji:"📝",type:"names",intro:"{N}位小朋友做數學測驗。",subj:"的分數",prefix:"比",cmpMax:"高",cmpMin:"低",
+  superMax:"分數最高",superMin:"分數最低",second:"分數第二高",third:"分數第三高",same:"分數一樣高"},
+ {emoji:"🍬",type:"names",intro:"{N}位小朋友數自己的糖果。",subj:"的糖果",prefix:"比",cmpMax:"多",cmpMin:"少",
+  superMax:"糖果最多",superMin:"糖果最少",second:"糖果第二多",third:"糖果第三多",same:"糖果一樣多"},
+ {emoji:"🌅",type:"names",intro:"{N}位小朋友說自己幾點起床。",subj:"",prefix:"比",cmpMax:"早起床",cmpMin:"晚起床",
+  superMax:"最早起床",superMin:"最晚起床",second:"第二早起床",third:"第三早起床",same:"一樣早起床"},
+ {emoji:"🚶",type:"names",intro:"{N}位小朋友排隊買雪糕。",subj:"",prefix:"排得比",cmpMax:"前",cmpMin:"後",
+  superMax:"排得最前",superMin:"排得最後",second:"排得第二前",third:"排得第三前",same:"排得一樣前"},
+ {emoji:"🪢",type:"names",intro:"{N}位小朋友一起跳繩。",subj:"跳繩的次數",prefix:"比",cmpMax:"多",cmpMin:"少",
+  superMax:"跳繩次數最多",superMin:"跳繩次數最少",second:"跳繩次數第二多",third:"跳繩次數第三多",same:"跳繩次數一樣多"},
+ {emoji:"🐸",type:"names",intro:"{N}位小朋友一起跳遠。",subj:"",prefix:"跳得比",cmpMax:"遠",cmpMin:"近",
+  superMax:"跳得最遠",superMin:"跳得最近",second:"跳得第二遠",third:"跳得第三遠",same:"跳得一樣遠"},
+ {emoji:"⭐",type:"names",intro:"{N}位小朋友數自己的貼紙。",subj:"的貼紙",prefix:"比",cmpMax:"多",cmpMin:"少",
+  superMax:"貼紙最多",superMin:"貼紙最少",second:"貼紙第二多",third:"貼紙第三多",same:"貼紙一樣多"},
+ {emoji:"✏️",type:"colors",noun:"鉛筆",intro:"{N}支鉛筆放在一起比較長度。",subj:"",prefix:"比",cmpMax:"長",cmpMin:"短",
+  superMax:"最長",superMin:"最短",second:"第二長",third:"第三長",same:"一樣長"},
+ {emoji:"📚",type:"colors",noun:"書",intro:"{N}本書放在一起比較重量。",subj:"",prefix:"比",cmpMax:"重",cmpMin:"輕",
+  superMax:"最重",superMin:"最輕",second:"第二重",third:"第三重",same:"一樣重"},
+ {emoji:"🧴",type:"colors",noun:"水壺",intro:"{N}個水壺都裝了水。",subj:"",prefix:"比",cmpMax:"裝水較多",cmpMin:"裝水較少",
+  superMax:"裝水最多",superMin:"裝水最少",second:"裝水第二多",third:"裝水第三多",same:"裝水一樣多"},
+ {emoji:"⚽",type:"colors",noun:"皮球",intro:"{N}個皮球放在一起比較大小。",subj:"",prefix:"比",cmpMax:"大",cmpMin:"小",
+  superMax:"最大",superMin:"最小",second:"第二大",third:"第三大",same:"一樣大"}
+];
+
+/* clue patterns in terms of true order positions: 0 = max ... n-1 = min.
+   gt a b : a greater than b ; lt a b : a less than b ;
+   negMax a : a is not the max ; negMin a : a is not the min.
+   asks = allowed answer positions. Every generated question is brute-force
+   checked so the asked position has exactly one possible answer. */
+var PATTERNS_L1=[
+ {clues:[["gt",0,1],["gt",1,2]],asks:[0,2,0,2,1]},
+ {clues:[["lt",2,1],["lt",1,0]],asks:[0,2,0,2,1]},
+ {clues:[["gt",1,2],["gt",0,1]],asks:[0,2,0,2,1]},
+ {clues:[["lt",1,0],["lt",2,1]],asks:[0,2,0,2,1]},
+ {clues:[["gt",0,1],["lt",2,1]],asks:[0,2,0,2,1]},
+ {clues:[["lt",2,1],["gt",0,2]],asks:[0,2,0,2,1]}
+];
+var PATTERNS_L2=[
+ {clues:[["gt",0,1],["gt",1,2],["negMax",1]],asks:[0,1,2]},
+ {clues:[["negMax",1],["negMax",2],["gt",1,2]],asks:[0,0,1,2]},
+ {clues:[["negMin",0],["negMin",1],["gt",0,1]],asks:[2,2,0,1]},
+ {clues:[["negMin",1],["lt",2,1],["gt",0,2]],asks:[2]},
+ {clues:[["negMax",1],["gt",0,2],["gt",1,2]],asks:[0,1,2]},
+ {clues:[["negMin",1],["gt",0,1],["gt",0,2]],asks:[0,1,2]},
+ {clues:[["negMax",2],["lt",1,0],["lt",2,1]],asks:[0,1,2]},
+ {clues:[["negMin",0],["gt",1,2],["gt",0,1]],asks:[0,1,2]},
+ {clues:[["negMax",1],["negMin",1],["gt",0,2]],asks:[1,1,0,2]},
+ {clues:[["lt",2,1],["negMax",2],["gt",0,1]],asks:[0,1,2]},
+ {clues:[["negMax",1],["negMax",2],["lt",2,1]],asks:[0,0,1,2]},
+ {clues:[["negMin",0],["negMin",1],["lt",1,0]],asks:[2,2,0,1]}
+];
+var PATTERNS_L3_4=[
+ {clues:[["gt",0,1],["gt",1,2],["gt",2,3]],asks:[1,2,1,2,0,3]},
+ {clues:[["lt",3,2],["lt",2,1],["lt",1,0]],asks:[1,2,1,2,0,3]},
+ {clues:[["negMax",1],["gt",0,2],["gt",1,2],["gt",2,3]],asks:[1,0,2,1]},
+ {clues:[["gt",0,1],["lt",3,2],["gt",1,2],["negMax",2]],asks:[1,2,0,3]},
+ {clues:[["negMax",1],["negMax",2],["negMax",3],["gt",1,2]],asks:[0]},
+ {clues:[["negMin",0],["negMin",1],["negMin",2],["gt",0,1]],asks:[3]},
+ {clues:[["negMax",1],["negMin",2],["gt",0,1],["gt",2,3]],asks:[0,1,2,3]},
+ {clues:[["lt",2,1],["lt",3,2],["gt",0,2],["negMin",1]],asks:[0,1,2,3]}
+];
+var PATTERNS_L3_3=[
+ {clues:[["negMax",1],["negMin",1],["lt",2,0]],asks:[1,1,0,2]},
+ {clues:[["negMax",1],["negMax",2],["gt",1,2]],asks:[0,1]},
+ {clues:[["negMin",0],["negMin",1],["gt",0,1]],asks:[2,1]},
+ {clues:[["negMax",1],["gt",0,2],["gt",1,2]],asks:[1,0,2]},
+ {clues:[["negMin",1],["gt",0,1],["gt",0,2]],asks:[1,2,0]}
+];
+
+/* matching / elimination scenarios (level 3) */
+var MATCH_SCENARIOS=[
+ {emoji:"🍎",intro:"三位小朋友說最喜歡的水果，每人喜歡不同的水果。",
+  items:[{label:"蘋果",emoji:"🍎"},{label:"香蕉",emoji:"🍌"},{label:"橙",emoji:"🍊"}],
+  direct:function(a,it){return a+"最喜歡"+it.label+it.emoji;},
+  neg:function(a,it){return a+"不喜歡"+it.label+it.emoji;},
+  question:function(it){return "誰最喜歡"+it.label+it.emoji+"？";},
+  none:function(it){return "沒有人喜歡"+it.label;}},
+ {emoji:"🎈",intro:"三位小朋友每人選了一個不同顏色的氣球。",
+  items:[{label:"紅色氣球",emoji:"🎈"},{label:"藍色氣球",emoji:"🎈"},{label:"黃色氣球",emoji:"🎈"}],
+  direct:function(a,it){return a+"選了"+it.label+"。";},
+  neg:function(a,it){return a+"沒有選"+it.label+"。";},
+  question:function(it){return "誰選了"+it.label+"？";},
+  none:function(it){return "沒有人選"+it.label;}},
+ {emoji:"🐶",intro:"三位小朋友每人養了一隻不同的寵物。",
+  items:[{label:"小狗",emoji:"🐶"},{label:"小貓",emoji:"🐱"},{label:"小兔",emoji:"🐰"}],
+  direct:function(a,it){return a+"養了一隻"+it.label+it.emoji;},
+  neg:function(a,it){return a+"沒有養"+it.label+it.emoji;},
+  question:function(it){return "誰養了"+it.label+it.emoji+"？";},
+  none:function(it){return "沒有人養"+it.label;}},
+ {emoji:"🧃",intro:"三位小朋友每人正在喝不同的飲品。",
+  items:[{label:"牛奶",emoji:"🥛"},{label:"果汁",emoji:"🧃"},{label:"茶",emoji:"🍵"}],
+  direct:function(a,it){return a+"喝"+it.label+it.emoji;},
+  neg:function(a,it){return a+"不喝"+it.label+it.emoji;},
+  question:function(it){return "誰喝"+it.label+it.emoji+"？";},
+  none:function(it){return "沒有人喝"+it.label;}},
+ {emoji:"🧸",intro:"三位小朋友每人正在玩不同的玩具。",
+  items:[{label:"玩具車",emoji:"🚗"},{label:"皮球",emoji:"⚽"},{label:"玩具熊",emoji:"🧸"}],
+  direct:function(a,it){return a+"玩"+it.label+it.emoji;},
+  neg:function(a,it){return a+"不玩"+it.label+it.emoji;},
+  question:function(it){return "誰玩"+it.label+it.emoji+"？";},
+  none:function(it){return "沒有人玩"+it.label;}}
+];
+
+/* ============ question generation ============ */
+function clueHolds(clue,rankOf,n){
+  var t=clue[0];
+  if(t==="gt")return rankOf[clue[1]]<rankOf[clue[2]];
+  if(t==="lt")return rankOf[clue[1]]>rankOf[clue[2]];
+  if(t==="negMax")return rankOf[clue[1]]!==0;
+  if(t==="negMin")return rankOf[clue[1]]!==n-1;
+  return false;
+}
+/* positions here are entity slots 0..n-1; clue indices refer to true-order
+   slots, so map: entity at true position p is order[p]. We test every
+   possible ranking of the true-order slots. */
+function checkUnique(n,clues,askPos){
+  var ranks=permutations([0,1,2,3].slice(0,n));
+  var answers={},consistent=0;
+  for(var i=0;i<ranks.length;i++){
+    var rankOf=ranks[i],ok=true;
+    for(var c=0;c<clues.length;c++){if(!clueHolds(clues[c],rankOf,n)){ok=false;break;}}
+    if(!ok)continue;
+    consistent++;
+    for(var p=0;p<n;p++){if(rankOf[p]===askPos)answers[p]=true;}
+  }
+  return {unique:Object.keys(answers).length===1,fullOrder:consistent===1};
+}
+
+function clueText(sc,clue,order,n){
+  var a=order[clue[1]];
+  if(clue[0]==="gt")return a+sc.subj+sc.prefix+order[clue[2]]+sc.cmpMax+"。";
+  if(clue[0]==="lt")return a+sc.subj+sc.prefix+order[clue[2]]+sc.cmpMin+"。";
+  if(clue[0]==="negMax")return a+"不是"+sc.superMax+"的。";
+  return a+"不是"+sc.superMin+"的。";
+}
+function questionText(sc,askPos,n){
+  if(askPos===0)return "誰"+sc.superMax+"？";
+  if(askPos===n-1)return "誰"+sc.superMin+"？";
+  if(n===3)return "誰排在中間（不是第一，也不是最後）？";
+  if(askPos===1)return "誰"+sc.second+"？";
+  return "誰"+sc.third+"？";
+}
+
+function makeComparison(level){
+  var n=(level===3&&Math.random()<0.6)?4:3;
+  var sc=pick(SCENARIOS);
+  var pool=(sc.type==="names")?NAMES:COLORS.map(function(c){return c+sc.noun;});
+  var entities=shuffle(pool).slice(0,n);
+  var order=shuffle(entities); /* order[0] = max */
+  var patterns=level===1?PATTERNS_L1:(level===2?PATTERNS_L2:(n===4?PATTERNS_L3_4:PATTERNS_L3_3));
+  var pat=pick(patterns);
+  var askPos=pick(pat.asks);
+  var check=checkUnique(n,pat.clues,askPos);
+  if(!check.unique)return null;
+  var answer=order[askPos];
+  var hasNeg=pat.clues.some(function(c){return c[0]==="negMax"||c[0]==="negMin";});
+  var clueObjs=shuffle(pat.clues).map(function(c){
+    return {text:clueText(sc,c,order,n),neg:(c[0]==="negMax"||c[0]==="negMin")};
+  });
+  var intro=sc.intro.replace("{N}",n===3?"三":"四");
+  var qText=questionText(sc,askPos,n);
+  var options=shuffle(n===3?entities.concat([sc.same]):entities.slice());
+  var explanation;
+  if(check.fullOrder){
+    explanation="次序是："+order.join(" → ")+"（由"+sc.superMax+"到"+sc.superMin+"），所以答案是"+answer+"。";
+  }else if(askPos===0){
+    explanation="其他都不是"+sc.superMax+"的，用排除法刪去其他選項，剩下"+answer+"，所以答案是"+answer+"。";
+  }else{
+    explanation="其他都不是"+sc.superMin+"的，用排除法刪去其他選項，剩下"+answer+"，所以答案是"+answer+"。";
+  }
+  var hint=hasNeg
+    ?"「不是」就是可以刪去那一個！先刪去肯定不是的，剩下那一個就是答案。"
+    :"先按照線索，把"+(n===3?"三個":"四個")+"排一排次序，再看哪一個符合問題。";
+  return {
+    kind:"compare",scene:sc.emoji,intro:intro,clues:clueObjs,question:qText,
+    options:options,answer:answer,hint:hint,explanation:explanation,
+    readText:intro+clueObjs.map(function(c){return c.text;}).join("")+qText,
+    sig:"c|"+sc.emoji+"|"+entities.slice().sort().join(",")+"|"+clueObjs.map(function(c){return c.text;}).sort().join(";")+"|"+qText
+  };
+}
+
+function makeMatching(){
+  var sc=pick(MATCH_SCENARIOS);
+  var persons=shuffle(NAMES).slice(0,3);
+  var items=shuffle(sc.items); /* items[i] belongs to persons[i] */
+  var answerIdx=Math.floor(Math.random()*3);
+  var others=[0,1,2].filter(function(i){return i!==answerIdx;});
+  var q=others[0],r=others[1];
+  var asked=items[answerIdx];
+  var clueSpecs;
+  if(Math.random()<0.5){
+    clueSpecs=[
+      {text:sc.direct(persons[q],items[q]),neg:false},
+      {text:sc.neg(persons[r],asked),neg:true},
+      {text:sc.neg(persons[answerIdx],items[q]),neg:true}
+    ];
+  }else{
+    clueSpecs=[
+      {text:sc.neg(persons[q],asked),neg:true},
+      {text:sc.neg(persons[r],asked),neg:true},
+      {text:sc.neg(persons[answerIdx],items[q]),neg:true}
+    ];
+  }
+  /* brute-force: exactly one person can hold the asked item */
+  var perms=permutations([0,1,2]),possible={};
+  /* reconstruct constraints from the construction: q/r excluded or fixed */
+  for(var i=0;i<perms.length;i++){
+    var assign=perms[i]; /* assign[personIdx] = item index in sc.items */
+    var askedIdx=sc.items.indexOf(asked);
+    var ok=true;
+    if(clueSpecs.length===3&&Math.random()>=0){ /* constraints checked below by type */ }
+    /* direct clue (if present) fixes q; neg clues exclude asked from q/r */
+    var hasDirect=clueSpecs.some(function(c){return !c.neg;});
+    if(hasDirect&&assign[q]!==sc.items.indexOf(items[q]))ok=false;
+    if(assign[r]===askedIdx)ok=false;
+    if(!hasDirect&&assign[q]===askedIdx)ok=false;
+    if(assign[answerIdx]===sc.items.indexOf(items[q]))ok=false;
+    if(!ok)continue;
+    for(var p=0;p<3;p++){if(assign[p]===askedIdx)possible[p]=true;}
+  }
+  if(Object.keys(possible).length!==1||!possible[answerIdx])return null;
+  var clueObjs=shuffle(clueSpecs);
+  var qText=sc.question(asked);
+  var options=shuffle(persons.concat([sc.none(asked)]));
+  var explanation=persons.map(function(p,i){return p+"："+items[i].label;}).join("；")+"。所以答案是"+persons[answerIdx]+"。";
+  return {
+    kind:"match",scene:sc.emoji,intro:sc.intro,clues:clueObjs,question:qText,
+    options:options,answer:persons[answerIdx],
+    hint:"先刪去肯定不是的人！刪到剩下一個，那一個就是答案，這叫做排除法。",
+    explanation:explanation,
+    readText:sc.intro+clueObjs.map(function(c){return c.text;}).join("")+qText,
+    sig:"m|"+sc.emoji+"|"+persons.slice().sort().join(",")+"|"+clueObjs.map(function(c){return c.text;}).sort().join(";")+"|"+qText
+  };
+}
+
+function makeQuestion(level,usedSigs){
+  for(var tries=0;tries<60;tries++){
+    var q=(level===3&&Math.random()<0.4)?makeMatching():makeComparison(level);
+    if(q&&!usedSigs[q.sig]){usedSigs[q.sig]=true;return q;}
+  }
+  var fallback=makeComparison(level)||makeComparison(1);
+  return fallback;
+}
+
+/* ============ sound + speech ============ */
+var audioCtx=null,soundOn=true;
+function beep(freq,dur,delay){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime+(delay||0);
+    var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.type="sine";osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0.16,t);
+    gain.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start(t);osc.stop(t+dur);
+  }catch(e){}
+}
+function soundCorrect(){beep(784,0.16,0);beep(1047,0.24,0.13);}
+function soundWrong(){beep(220,0.22,0);}
+function soundWin(){beep(659,0.18,0);beep(784,0.18,0.16);beep(1047,0.34,0.32);}
+
+function speak(text){
+  try{
+    if(!window.speechSynthesis)return;
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="zh-HK";u.rate=0.82;u.pitch=1.05;
+    var voices=window.speechSynthesis.getVoices()||[];
+    var v=null;
+    for(var i=0;i<voices.length;i++){
+      var lang=(voices[i].lang||"").toLowerCase(),name=(voices[i].name||"").toLowerCase();
+      if(lang.indexOf("yue")===0||lang==="zh-hk"||name.indexOf("cantonese")>=0){v=voices[i];break;}
+    }
+    if(!v){for(var j=0;j<voices.length;j++){if((voices[j].lang||"").toLowerCase().indexOf("zh")===0){v=voices[j];break;}}}
+    if(v)u.voice=v;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ============ game state ============ */
+var LEVEL_NAMES={1:"🐣 第一關",2:"🔎 第二關",3:"🏆 第三關"};
+var state={
+  level:1,mode:"casual",playing:false,
+  queue:null,queueIdx:0,usedSigs:{},
+  current:null,attempts:0,hintUsed:false,firstWrongChoice:null,locked:false,
+  score:0,combo:0,maxCombo:0,correct:0,firstTry:0,answered:0,
+  wrongList:[],timeLeft:60,timerId:null,advanceTimer:null,runToken:0
+};
+var CASUAL_TOTAL=10;
+
+function $(id){return document.getElementById(id);}
+function showScreen(name){
+  ["home","game","result"].forEach(function(s){
+    $("screen-"+s).classList.toggle("hidden",s!==name);
+  });
+  window.scrollTo(0,0);
+}
+
+function updateHud(){
+  $("hud-level").textContent=LEVEL_NAMES[state.level];
+  $("hud-score").textContent=state.score;
+  $("hud-combo").textContent=state.combo;
+  if(state.mode==="timed"){
+    $("hud-progress").textContent="答對 "+state.correct+" 題";
+    $("hud-timer").classList.remove("hidden");
+    $("hud-timer").textContent="⏱️ "+Math.ceil(state.timeLeft);
+    $("hud-timer").classList.toggle("urgent",state.timeLeft<=10);
+    var fill=$("progress-fill");
+    fill.className="progress-fill time";
+    fill.style.width=Math.max(0,state.timeLeft/60*100)+"%";
+  }else{
+    var total=state.queue?state.queue.length:CASUAL_TOTAL;
+    $("hud-progress").textContent="第 "+Math.min(state.answered+1,total)+" / "+total+" 題";
+    $("hud-timer").classList.add("hidden");
+    var f=$("progress-fill");
+    f.className="progress-fill";
+    f.style.width=(state.answered/total*100)+"%";
+  }
+}
+
+function startRun(level,mode,queue){
+  state.level=level;state.mode=mode;state.playing=true;
+  state.queue=queue||null;state.queueIdx=0;state.usedSigs={};
+  state.score=0;state.combo=0;state.maxCombo=0;state.correct=0;
+  state.firstTry=0;state.answered=0;state.wrongList=[];
+  state.timeLeft=60;state.runToken++;
+  stopTimer();
+  showScreen("game");
+  if(mode==="timed")startTimer();
+  nextQuestion();
+}
+
+function startTimer(){
+  stopTimer();
+  var token=state.runToken,last=Date.now();
+  state.timerId=setInterval(function(){
+    if(token!==state.runToken||!state.playing){stopTimer();return;}
+    var now=Date.now();
+    state.timeLeft-=(now-last)/1000;last=now;
+    if(state.timeLeft<=0){state.timeLeft=0;updateHud();endRun();return;}
+    updateHud();
+  },100);
+}
+function stopTimer(){if(state.timerId){clearInterval(state.timerId);state.timerId=null;}}
+
+function nextQuestion(){
+  if(!state.playing)return;
+  if(state.mode==="casual"){
+    var total=state.queue?state.queue.length:CASUAL_TOTAL;
+    if(state.answered>=total){endRun();return;}
+  }
+  var q;
+  if(state.queue){
+    q=state.queue[state.queueIdx++];
+    /* reshuffle options for the review run */
+    q=Object.assign({},q,{options:shuffle(q.options)});
+  }else{
+    q=makeQuestion(state.level,state.usedSigs);
+  }
+  state.current=q;state.attempts=0;state.hintUsed=false;
+  state.firstWrongChoice=null;state.locked=false;
+  renderQuestion();
+  updateHud();
+}
+
+function renderQuestion(){
+  var q=state.current;
+  $("q-level-label").textContent=LEVEL_NAMES[state.level].slice(2);
+  $("q-count-label").textContent=state.mode==="timed"?"動作要快！":"慢慢想";
+  $("q-scene").textContent=q.scene;
+  $("q-intro").textContent=q.intro;
+  var cluesEl=$("q-clues");cluesEl.innerHTML="";
+  q.clues.forEach(function(c,i){
+    var div=document.createElement("div");
+    div.className="clue"+(c.neg?" neg":"");
+    var no=document.createElement("span");no.className="clue-no";no.textContent=i+1;
+    var span=document.createElement("span");
+    /* highlight 不是 / 沒有 / 不 in negation clues */
+    span.innerHTML=c.text.replace(/不是|沒有|不(?=[喜歡喝玩])/g,function(m){return '<b class="not">'+m+"</b>";});
+    div.appendChild(no);div.appendChild(span);
+    cluesEl.appendChild(div);
+  });
+  $("q-text").textContent=q.question;
+  var optEl=$("q-options");optEl.innerHTML="";
+  q.options.forEach(function(opt,i){
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="opt-btn";
+    var letter=document.createElement("span");letter.className="letter";letter.textContent="abcd"[i];
+    var label=document.createElement("span");label.textContent=opt;
+    btn.appendChild(letter);btn.appendChild(label);
+    btn.addEventListener("click",function(){choose(btn,opt);});
+    optEl.appendChild(btn);
+  });
+  $("hint-box").className="hint-box";$("hint-box").textContent="";
+  $("feedback").className="feedback";
+  $("next-btn").className="next-btn";
+}
+
+function choose(btn,opt){
+  if(!state.playing||state.locked)return;
+  var q=state.current;
+  state.attempts++;
+  if(opt===q.answer){
+    state.locked=true;
+    btn.classList.add("correct");
+    var firstTry=state.attempts===1;
+    if(firstTry){
+      state.firstTry++;
+      state.combo++;
+      if(state.combo>state.maxCombo)state.maxCombo=state.combo;
+    }
+    var pts=firstTry?(state.hintUsed?60:100)+Math.min(state.combo-1,9)*10
+      :(state.attempts===2?40:20);
+    state.score+=pts;
+    state.correct++;state.answered++;
+    if(state.firstWrongChoice!==null){
+      state.wrongList.push({q:q,myAnswer:state.firstWrongChoice});
+    }
+    soundCorrect();
+    var fb=$("feedback");fb.className="feedback show good";
+    $("fb-main").textContent="✅做得好！";
+    $("fb-sub").textContent="叻叻👍🏻 +"+pts+" 分。"+q.explanation;
+    var opts=$("q-options").querySelectorAll(".opt-btn");
+    opts.forEach(function(b){b.disabled=true;});
+    updateHud();
+    if(state.mode==="timed"){
+      var token=state.runToken;
+      state.advanceTimer=setTimeout(function(){
+        if(token===state.runToken&&state.playing)nextQuestion();
+      },1150);
+    }else{
+      $("next-btn").className="next-btn show";
+      $("next-btn").textContent=(state.answered>=(state.queue?state.queue.length:CASUAL_TOTAL))?"看成績 🏆":"下一題 ▶";
+      $("next-btn").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+  }else{
+    if(state.firstWrongChoice===null)state.firstWrongChoice=opt;
+    state.combo=0;
+    btn.classList.add("wrong");btn.disabled=true;
+    soundWrong();
+    var fb2=$("feedback");fb2.className="feedback show bad";
+    $("fb-main").textContent="❌ 再試一次💪🏻";
+    $("fb-sub").textContent=state.attempts>=2
+      ?"按「💡 提示」看看怎樣想，或者用排除法刪去不正確的答案。"
+      :"想想哪一個可以刪去，再重新選擇。";
+    fb2.scrollIntoView({behavior:"smooth",block:"nearest"});
+    updateHud();
+  }
+}
+
+function endRun(){
+  if(!state.playing)return;
+  state.playing=false;state.runToken++;
+  stopTimer();
+  if(state.advanceTimer){clearTimeout(state.advanceTimer);state.advanceTimer=null;}
+  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+  renderResult();
+  showScreen("result");
+}
+
+function starCount(){
+  if(state.mode==="timed"){
+    if(state.correct>=10)return 3;
+    if(state.correct>=7)return 2;
+    if(state.correct>=4)return 1;
+    return 0;
+  }
+  var total=state.queue?state.queue.length:CASUAL_TOTAL;
+  var ratio=total?state.firstTry/total:0;
+  if(ratio>=0.9)return 3;
+  if(ratio>=0.7)return 2;
+  if(ratio>=0.5)return 1;
+  return 0;
+}
+
+function renderResult(){
+  var stars=starCount();
+  var starEls=$("result-stars").querySelectorAll(".star");
+  starEls.forEach(function(el,i){el.className="star"+(i<stars?" lit":"");});
+  $("result-title").textContent=state.mode==="timed"?"時間到，完成了！":"完成了！";
+  $("result-praise").textContent=stars===3?"叻叻👍🏻 你是邏輯推理高手。"
+    :stars===2?"叻叻👍🏻 推理得很好。"
+    :stars===1?"叻叻👍🏻 繼續練習，會越來越厲害。"
+    :"不要緊，看看錯題溫習，再試一次。";
+  $("stat-score").textContent=state.score;
+  $("stat-correct").textContent=state.correct;
+  $("stat-first").textContent=state.firstTry;
+  $("stat-combo").textContent=state.maxCombo;
+  var area=$("review-area");area.innerHTML="";
+  if(state.wrongList.length===0&&state.correct>0){
+    var p=document.createElement("p");p.className="all-right";
+    p.textContent="🎉 全部第一次就答對，叻叻👍🏻";
+    area.appendChild(p);
+  }else if(state.wrongList.length>0){
+    var h=document.createElement("div");h.className="review-title";
+    h.textContent="📝 錯題溫習（"+state.wrongList.length+" 題）";
+    area.appendChild(h);
+    state.wrongList.forEach(function(item){
+      var div=document.createElement("div");div.className="review-item";
+      var clues=document.createElement("div");clues.className="r-clues";
+      clues.textContent=item.q.clues.map(function(c,i){return (i+1)+". "+c.text;}).join(" ");
+      var qq=document.createElement("div");qq.className="r-q";qq.textContent=item.q.question;
+      var ans=document.createElement("div");ans.className="r-ans";
+      ans.innerHTML='你選了：<span class="mine"></span>　正確答案：<span class="right"></span>。';
+      ans.querySelector(".mine").textContent=item.myAnswer;
+      ans.querySelector(".right").textContent=item.q.answer;
+      var exp=document.createElement("div");exp.className="r-exp";exp.textContent=item.q.explanation;
+      div.appendChild(clues);div.appendChild(qq);div.appendChild(ans);div.appendChild(exp);
+      area.appendChild(div);
+    });
+  }
+  $("review-btn").classList.toggle("hidden",state.wrongList.length===0);
+  if(stars>=2){soundWin();confetti();}
+}
+
+function confetti(){
+  var colors=["#ff7d9c","#ffb020","#3ec6a7","#57b8ff","#b18cff"];
+  for(var i=0;i<36;i++){
+    var piece=document.createElement("div");
+    piece.className="confetti";
+    piece.style.left=Math.random()*100+"vw";
+    piece.style.background=pick(colors);
+    piece.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    piece.style.animationDelay=(Math.random()*0.5)+"s";
+    document.body.appendChild(piece);
+    (function(el){setTimeout(function(){el.remove();},3800);})(piece);
+  }
+}
+
+/* ============ wiring ============ */
+var selectedLevel=1,selectedMode="casual";
+$("level-grid").addEventListener("click",function(e){
+  var btn=e.target.closest(".level-btn");if(!btn)return;
+  selectedLevel=parseInt(btn.getAttribute("data-level"),10);
+  $("level-grid").querySelectorAll(".level-btn").forEach(function(b){b.classList.toggle("selected",b===btn);});
+  beep(660,0.08,0);
+});
+$("mode-grid").addEventListener("click",function(e){
+  var btn=e.target.closest(".mode-btn");if(!btn)return;
+  selectedMode=btn.getAttribute("data-mode");
+  $("mode-grid").querySelectorAll(".mode-btn").forEach(function(b){b.classList.toggle("selected",b===btn);});
+  beep(660,0.08,0);
+});
+$("start-btn").addEventListener("click",function(){startRun(selectedLevel,selectedMode,null);});
+$("sound-btn").addEventListener("click",function(){
+  soundOn=!soundOn;
+  this.textContent=soundOn?"🔔":"🔕";
+  if(soundOn)beep(660,0.1,0);
+});
+$("again-btn").addEventListener("click",function(){startRun(state.level,state.mode,null);});
+$("review-btn").addEventListener("click",function(){
+  var queue=state.wrongList.map(function(item){return item.q;});
+  startRun(state.level,"casual",queue);
+});
+$("home-btn").addEventListener("click",function(){showScreen("home");});
+$("quit-btn").addEventListener("click",function(){
+  state.playing=false;state.runToken++;stopTimer();
+  if(state.advanceTimer){clearTimeout(state.advanceTimer);state.advanceTimer=null;}
+  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+  showScreen("home");
+});
+$("next-btn").addEventListener("click",function(){nextQuestion();});
+$("hint-btn").addEventListener("click",function(){
+  if(!state.current)return;
+  state.hintUsed=true;
+  var box=$("hint-box");
+  box.textContent="💡 "+state.current.hint;
+  box.className="hint-box show";
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+$("read-btn").addEventListener("click",function(){
+  if(state.current)speak(state.current.readText);
+});
+if(window.speechSynthesis&&window.speechSynthesis.onvoiceschanged!==undefined){
+  window.speechSynthesis.onvoiceschanged=function(){};
+}
+</script>
+</body>
+</html>
